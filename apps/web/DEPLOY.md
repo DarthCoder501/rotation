@@ -13,6 +13,7 @@ In the Vercel project → **Settings → Environment Variables** (Production + P
 | `SUPABASE_SERVICE_ROLE_KEY`     | Yes                  | Server routes only — never expose to client              |
 | `GEMINI_API_KEY`                | Strongly recommended | Without it, home still ranks but narratives use fallback |
 | `GEMINI_MODEL`                  | Optional             | Default `gemini-2.0-flash`                               |
+| `GEMINI_VISION_MODEL`           | Optional             | Photo import only. Default `gemini-3.5-flash`. Does not replace `GEMINI_MODEL`. |
 | `HF_TOKEN`                      | Recommended          | Semantic catalog search (MiniLM via Hugging Face). Alias: `HUGGINGFACE_API_KEY` |
 | `ADMIN_EMAILS`                  | For admin UI         | Comma-separated Google emails allowed at `/admin/submissions` |
 | `MCP_GATEWAY_URL`               | Optional             | Only if proxying to a remote Python MCP gateway          |
@@ -30,12 +31,14 @@ In **Supabase → SQL → New query**, run in order if not already applied:
 5. `supabase/migrations/005_provisional_catalog.sql` (Custom provisional rows + publish-in-place)
 6. `supabase/migrations/006_wear_events.sql` (daily wear log — multiple wears/day, history + insights)
 7. `supabase/migrations/007_submission_source_url.sql` (optional reference link on submissions)
+8. `supabase/migrations/008_photo_import_quota.sql` (photo import hourly cap, service role only)
 
 Affinity still works locally without `003`; server persistence needs the column.  
 Semantic catalog search needs `004` **and** rows with `embedding` (from `scripts/seed.py`).  
 Custom-until-published submissions need `005`.  
 Wear history / today strip / insights need `006`.  
-Submission reference links need `007` (approve writes the link to `fragrances.url`).
+Submission reference links need `007` (approve writes the link to `fragrances.url`).  
+Photo import quota needs `008`. `GEMINI_VISION_MODEL` is only the label reader; recommendation copy stays on `GEMINI_MODEL`.
 
 ## 3. Auth redirect URLs
 

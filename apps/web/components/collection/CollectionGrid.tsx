@@ -103,12 +103,20 @@ export function CollectionEmptyState() {
         Search the catalog and add fragrances you own. Recommendations run only
         against your collection.
       </p>
-      <Link
-        href="/collection/search"
-        className="mt-8 inline-flex min-h-(--space-touch) items-center justify-center rounded-full bg-(--accent-gold) px-8 text-sm font-medium text-(--text-on-accent) hover:bg-(--accent-gold-hover) focus-visible:outline focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)"
-      >
-        Search the catalog
-      </Link>
+      <div className="mt-8 flex flex-col items-center gap-3">
+        <Link
+          href="/collection/search"
+          className="inline-flex min-h-(--space-touch) items-center justify-center rounded-full bg-(--accent-gold) px-8 text-sm font-medium text-(--text-on-accent) hover:bg-(--accent-gold-hover) focus-visible:outline focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)"
+        >
+          Search the catalog
+        </Link>
+        <Link
+          href="/collection/import"
+          className="inline-flex min-h-(--space-touch) items-center justify-center rounded-full border border-(--glass-border) px-8 text-sm text-(--text-secondary) hover:border-(--accent-gold)/50 hover:text-(--text-primary) focus-visible:outline focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)"
+        >
+          Import from photo
+        </Link>
+      </div>
     </div>
   );
 }

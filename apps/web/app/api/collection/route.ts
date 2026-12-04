@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { toUserFacingMessage } from "@/lib/api/user-facing-error";
+import { addToCollection } from "@/lib/server/add-to-collection";
 import { getOrCreateDeviceProfile } from "@/lib/server/device-profile";
 import {
   fragranceSelect,
@@ -93,97 +94,21 @@ export async function POST(req: NextRequest) {
 
   try {
     const profile = await getOrCreateDeviceProfile();
+    const result = await addToCollection({
+      userId: profile.id,
+      fragranceId,
+      affinity,
+    });
 
-    const { data: fragrance, error: fragranceError } = await supabaseAdmin
-      .from("fragrances")
-      .select("id, rating_value, visibility")
-      .eq("id", fragranceId)
-      .maybeSingle();
-
-    if (fragranceError) {
+    if (!result.ok) {
       return NextResponse.json(
-        {
-          message: toUserFacingMessage(
-            fragranceError.message,
-            "Couldn't verify that fragrance.",
-          ),
-        },
-        { status: 500 },
-      );
-    }
-
-    if (!fragrance) {
-      return NextResponse.json(
-        { message: "Fragrance not found." },
-        { status: 404 },
-      );
-    }
-
-    // Public add path is for published catalog only.
-    // Provisional (Custom) items are added via submit; allow affinity updates if already owned.
-    if (
-      (fragrance as { visibility?: string }).visibility === "provisional"
-    ) {
-      const { data: owned } = await supabaseAdmin
-        .from("collection_items")
-        .select("id")
-        .eq("user_id", profile.id)
-        .eq("fragrance_id", fragranceId)
-        .maybeSingle();
-
-      if (!owned) {
-        return NextResponse.json(
-          {
-            message:
-              "Custom fragrances are added when you submit them for review.",
-          },
-          { status: 400 },
-        );
-      }
-    }
-
-    const payload: Record<string, unknown> = {
-      user_id: profile.id,
-      fragrance_id: fragranceId,
-    };
-    if (affinity !== null) {
-      payload.affinity = affinity;
-    }
-
-    let { error: upsertError } = await supabaseAdmin
-      .from("collection_items")
-      .upsert(payload, { onConflict: "user_id,fragrance_id" });
-
-    // Affinity column may not exist until migration 003 — retry without it.
-    if (
-      upsertError &&
-      affinity !== null &&
-      /affinity|column/i.test(upsertError.message)
-    ) {
-      const retry = await supabaseAdmin.from("collection_items").upsert(
-        {
-          user_id: profile.id,
-          fragrance_id: fragranceId,
-        },
-        { onConflict: "user_id,fragrance_id" },
-      );
-      upsertError = retry.error;
-    }
-
-    if (upsertError) {
-      return NextResponse.json(
-        {
-          message: toUserFacingMessage(
-            upsertError.message,
-            "Couldn't add that fragrance.",
-          ),
-        },
-        { status: 500 },
+        { message: result.message },
+        { status: result.status },
       );
     }
 
     return NextResponse.json(
-      { ok: true, fragranceId, affinity },
+      { ok: true, fragranceId, affinity: result.affinity },
       { status: 201 },
     );
   } catch (error) {

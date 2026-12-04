@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AppShell } from "@/components/shell/AppShell";
 import { AffinityCaptureModal } from "@/components/collection/AffinityCaptureModal";
@@ -121,18 +122,26 @@ export function CollectionPageClient() {
   return (
     <AppShell>
       <div className="mx-auto max-w-3xl px-4 pt-6 pb-4">
-        <header className="mb-4 flex items-baseline justify-between gap-2">
+        <header className="mb-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
           <h1 className="font-(family-name:--font-display) text-2xl text-(--text-primary)">
             My Collection
           </h1>
-          {!loading && items.length > 0 && (
-            <span
-              className="rounded-full bg-(--glass-bg) border border-(--glass-border) px-2.5 py-0.5 text-xs text-(--text-secondary) tabular-nums"
-              aria-label={`${items.length} fragrances`}
+          <div className="flex items-center gap-2">
+            <Link
+              href="/collection/import"
+              className="inline-flex min-h-(--space-touch) items-center text-sm text-(--accent-gold) hover:underline underline-offset-2 focus-visible:outline focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring)"
             >
-              {items.length}
-            </span>
-          )}
+              Import from photo
+            </Link>
+            {!loading && items.length > 0 && (
+              <span
+                className="rounded-full bg-(--glass-bg) border border-(--glass-border) px-2.5 py-0.5 text-xs text-(--text-secondary) tabular-nums"
+                aria-label={`${items.length} fragrances`}
+              >
+                {items.length}
+              </span>
+            )}
+          </div>
         </header>
 
         <CollectionSearchBar value="" onChange={() => {}} href="/collection/search" />
@@ -153,7 +162,7 @@ export function CollectionPageClient() {
         <div className="mt-6">
           {loading ? (
             <CollectionLoadingState />
-          ) : items.length === 0 && !error ? (
+          ) : error ? null : items.length === 0 ? (
             <CollectionEmptyState />
           ) : (
             <CollectionGrid
